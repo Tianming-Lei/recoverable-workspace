@@ -6,8 +6,9 @@ authors:
   - family-names: MoZiling8
     affiliation: Independent Researcher
 version: "0.1.1"
+doi: "10.5281/zenodo.25402087"
 date-released: "2026-12-19"
-url: "https://github.com/MoZiling8/recoverable-workspace/tree/v0.1.1"
+url: "https://doi.org/10.5281/zenodo.25402087"
 repository-code: "https://github.com/MoZiling8/recoverable-workspace"
 license: Apache-2.0
 references:
@@ -18,5 +19,5 @@ references:
     title: Read and overwrite locality in recoverable workspace
     year: 2026
     version: "0.1.0-rc.3"
-    url: "https://github.com/MoZiling8/recoverable-workspace/blob/v0.1.1/paper/main.pdf"
+    url: "https://github.com/MoZiling8/recoverable-workspace/blob/46a1e2d98363fec4be78e37e0c9f97f8d72159b4/paper/main.pdf"
     license: CC-BY-4.0

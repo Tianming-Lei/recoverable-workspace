@@ -1,6 +1,6 @@
 # Recoverable workspace in sorted arrays
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25401930.svg)](https://doi.org/10.5281/zenodo.25401930)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25402087.svg)](https://doi.org/10.5281/zenodo.25402087)
 
 **English** · [简体中文](README.zh-CN.md) · [中文论文](paper/zh-CN.md)
 
@@ -55,7 +55,7 @@ Python 3.10+ suffices for the arithmetic suite. The [full instructions](REPRODUC
 
 ## Citing the research
 
-> MoZiling8 (2026). *Recoverable workspace in sorted arrays* (0.1.1) [Software]. Zenodo. [10.5281/zenodo.25401930](https://doi.org/10.5281/zenodo.25401930)
+> MoZiling8 (2026). *Recoverable workspace in sorted arrays* (0.1.1) [Software]. Zenodo. [10.5281/zenodo.25402087](https://doi.org/10.5281/zenodo.25402087)
 
 The [all-versions DOI](https://doi.org/10.5281/zenodo.25401930) follows the project across releases.
 

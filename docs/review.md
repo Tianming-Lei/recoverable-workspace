@@ -6,7 +6,7 @@
 
 ## Archived research software
 
-MoZiling8 (2026). *Recoverable workspace in sorted arrays* (version 0.1.1). Zenodo. [All versions](https://doi.org/10.5281/zenodo.25401930).
+MoZiling8 (2026). *Recoverable workspace in sorted arrays* (version 0.1.1). Zenodo. [10.5281/zenodo.25402087](https://doi.org/10.5281/zenodo.25402087) · [All versions](https://doi.org/10.5281/zenodo.25401930).
 
 ## What to challenge
 

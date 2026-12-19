@@ -1,6 +1,6 @@
 # 有序数组中的可恢复工作区
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25401930.svg)](https://doi.org/10.5281/zenodo.25401930)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25402087.svg)](https://doi.org/10.5281/zenodo.25402087)
 
 [English](README.md) · **简体中文** · 项目版本 0.1.1　｜　**MoZiling8 · 独立研究者**
 
@@ -49,7 +49,7 @@ python verify.py math
 
 ## 归档与引用
 
-> MoZiling8 (2026). *Recoverable workspace in sorted arrays* (0.1.1) [Software]. Zenodo. [10.5281/zenodo.25401930](https://doi.org/10.5281/zenodo.25401930)
+> MoZiling8 (2026). *Recoverable workspace in sorted arrays* (0.1.1) [Software]. Zenodo. [10.5281/zenodo.25402087](https://doi.org/10.5281/zenodo.25402087)
 
 引用项目历次版本时可用[跨版本 DOI](https://doi.org/10.5281/zenodo.25401930)。归档包含论文、代码、证明和数据。论文预印本没有单独的 DOI，引用理论结果请用 [BibTeX](references.bib) 中的第二项。
 
