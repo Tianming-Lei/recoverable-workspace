@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: Apache-2.0
+name: Reproduce measurements
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  experiments:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python verify.py math
+      - run: tests\windows.cmd native
+        shell: cmd

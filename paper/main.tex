@@ -1,0 +1,668 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,hyperref}
+\definecolor{ink}{RGB}{20,62,91}
+\definecolor{teal}{RGB}{0,111,108}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=ink,pdfauthor={MoZiling8},pdftitle={Read and overwrite locality in recoverable workspace}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{18pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\ce}[1]{\lceil #1\rceil}
+\newcommand{\bits}{\mathcal{C}}
+\newcommand{\head}[1]{\textbf{\color{ink}#1}\enspace}
+\pagestyle{myheadings}\markright{\textsf{\small\color{ink}RECOVERABLE WORKSPACE \quad / \quad RESEARCH PREPRINT}}
+\raggedbottom
+\newcommand{\topic}[1]{\par\head{#1}}
+\newcommand{\floor}[1]{\fl{#1}}
+\newcommand{\ceil}[1]{\ce{#1}}
+\newcommand{\doiurl}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\begin{document}
+{\color{teal}\sffamily\bfseries THEORY OF ALGORITHMS \quad / \quad DRAFT 0.1.0-rc.3}\par
+{\color{ink}\LARGE\bfseries Read and overwrite locality in recoverable workspace\par}
+{\sffamily\small MoZiling8 \quad $\cdot$ \quad Independent Researcher}\par
+\head{Abstract.} Can a sorted array supply a larger mutable workspace per address written if its owner is willing to wait longer for a read? The answer depends on the overwrite budget. A second complete overwrite with independent data is as useful for a capacity converse as a complete read. Even a blind store can force its location to count.
+
+\head{Result.} Write $L=\log_2 N$ and $\lambda=\log_2 L$. If arbitrary addresses are allowed, the optimal number of bits per reserved record of $b$ bits is
+\[
+ \boxed{\displaystyle L+\lambda-\frac{L}{b}\log_2\frac{L}{\min(P_r,P_w,L)}+O(1).}
+\]
+Here $P_r,P_w$ are per-word probe scales for reading and overwriting, respectively. Each counts \emph{all} probes within that call. Under the size assumptions below the deficit grows unboundedly if the smaller scale is $o(L)$. Both scales of order $L$ suffice to recover the entire second-order gain. A full scan is allowed in the slow model but is unnecessary.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Read scale & Overwrite scale & Bits per record, up to $O(1)$\\\midrule
+$1$ & $1$ or $N$ & $L+(1-L/b)\lambda$\\
+$N$ & $1$ & $L+(1-L/b)\lambda$\\
+$\sqrt L$ & $N$ & $L+(1-L/(2b))\lambda$\\
+$L$ & $L$ & $L+\lambda$\\
+$N$ & $N$ & $L+\lambda$\\\bottomrule
+\end{tabular}
+\end{center}
+\head{Interpretation.} To isolate a read-only change, keep overwrites slow in both experiments and change the read budget from $1$ to $N$. This strictly separates capacities in the second order. Keeping overwrites fast instead precludes that separation. Neither statement determines a finite optimum to the last record.
+
+\begin{center}\sffamily\small
+\setlength{\unitlength}{1pt}
+\begin{picture}(370,132)
+\put(5,120){\textbf{\color{ink}Unrestricted addresses, $b=2L$}}
+\put(5,103){\footnotesize Second-order coefficient of $\log_2 L$}
+\color{black!18}
+\multiput(42,30)(0,30){3}{\line(1,0){288}}
+\multiput(42,30)(72,0){5}{\line(0,1){60}}
+\color{ink}
+\put(37,30){\makebox(0,0)[r]{0.50}}
+\put(37,60){\makebox(0,0)[r]{0.75}}
+\put(37,90){\makebox(0,0)[r]{1.00}}
+\put(42,18){\makebox(0,0){0}}
+\put(114,18){\makebox(0,0){0.25}}
+\put(186,18){\makebox(0,0){0.50}}
+\put(258,18){\makebox(0,0){0.75}}
+\put(330,18){\makebox(0,0){1}}
+\put(186,0){\makebox(0,0){Exponent $\theta$ of the smaller scale $P=L^\theta$}}
+\color{teal}\linethickness{1.5pt}
+\qbezier(42,30)(186,60)(330,90)
+\multiput(42,30)(72,15){5}{\circle*{5}}
+\end{picture}
+\end{center}
+\head{Proof map.} Section 1 states the family-sensitive theorem. Sections 2 and 3 give two counts, a power-of-two example and a simple scan construction. Sections 4 and 5 supply the matching worst-case local algorithm. Section 6 records attempts to break the argument and empirical checks. Section 7 separates 2,047 from 2,062 records at $N=2^{27}$. The appendices check the converse and integer allocation independently.
+
+
+\newpage
+\section{Model and uniform result}
+Logs have base two. Set $H=\ce L$, $X=S/L$, $t=\ce{S/w}$. Fix positive size constants $\alpha,\beta,c_w,c_b$. For each admissible integer tuple assume
+\[
+ \alpha N\le S\le\beta N,\qquad H\le k\le w\le c_wL,\qquad
+ k+w\le b\le c_b w.
+\]
+There are $N$ full $b$-bit records. The top $k$ bits are keys sorted separately in $[0,m)$ and $[m,N)$ for public $0\le m\le N$. Ties and arbitrary payloads are allowed. Opening supplies $S$ zero bits packed into $t$ words. Any finite sequence of word reads and replacement writes is legal. Ignore invalid high bits on the final word and return them as zero. Closing restores every original bit at its original address. There is no external client history available to the deterministic program.
+
+\head{Resources.} Given public integers $1\le P_r,P_w\le N$, a call of type $i$ costs at most $C_pP_i$ record probes and $C_aP_i$ RAM steps. All record loads and stores count, including reads inside updates. The original array is the only writable store besides $E=\fl{C_E w}$ bits of mutable state, including registers and variable control. Opening and closing each cost at most $C_tN$ steps. Ordinary arithmetic including multiplication, quotient and remainder, shifts and Boolean operations on boundedly many limbs has constant cost. This covers record fields, counters and size products of order $NL$. No input-dependent lookup table is free.
+
+\head{Permissions.} Before seeing the host, at most $K$ sets of at most $r$ addresses each may be specified. The union of \emph{all} writes in any one session must lie in one such set. Include initialization, temporary changes, same-value stores and closing. The witnessing set may depend on the session. No oracle reveals the set. Let $R$ be the least guaranteed $r$ over programs and families with these caps, and $\bits=S/R$. Public budget $B=\min(N,\fl{\log K})$ avoids materializing $K$. Define
+\[
+ A=(\lambda-\log K)_+,\quad P=\min(P_r,P_w,H),\quad
+ F=\lambda-\frac{L}{b}(\lambda-\log P).
+\]
+\begin{theorem}[Two budgets]\label{main}
+For each choice of size constants, a finite threshold vector exists such that for every fixed finite vector $(C_p,C_a,C_E,C_t)$ at least that large, constants $C,N_0$ exist with
+\[
+ \big|\bits-(L-A+\min\{B/X,F\})\big|\le C
+\]
+for all $N\ge N_0$, splits, admissible widths and sizes, $K\ge1$ and probe scales as above.
+\end{theorem}
+Replacing $H$ with $L$ in $P$ changes the prediction by $O(1)$. Multiplicative probe constants likewise affect the rate by at most a constant. The converse requires only one cheap complete batch of the specified type, after a common initial fill.
+
+\head{Why the minimum?} To enforce a read bound, count what a full read can reveal. To enforce an overwrite bound, count what a second full fill can change. The second argument would fail if cost counted only stores inside an overwrite while permitting arbitrary free reads. The direct scan can in fact update by changing only a bounded number of records, even though locating them requires a long search.
+
+
+\newpage
+\section{An upper bound from either batch}\label{batch}
+Fix the high $H$ bits at address $i$ to the binary rank $i$. All $U=N(b-H)$ remaining bits are free. Write $Y$, an arbitrary $S$-bit message, in a fixed order. Freeze the array and external state. This pair determines both $Y$ and the host $X_0$ by a possible continuation that reads every word and closes. The continuation need not actually be performed. Now choose one of two experiments.
+
+\begin{itemize}
+\item Read the whole message in order. Append an independent dummy label $Z$ of $S$ bits to the counting problem.
+\item Overwrite all words in order with an independent $S$-bit message $Z$. No outputs from these writes are needed. The post-state determines $Z$ by a possible subsequent read.
+\end{itemize}
+Every triple $(X_0,Y,Z)$ is legal in either experiment. Let $T$ bound the number of distinct addresses probed by the chosen batch, clipped to $N$, and $D=N-T$. Order addresses by first touch, padding the prefix to $T$ with unused addresses in increasing order. Append the $D$ remaining indices in increasing order. For fixed external state and batch commands, earlier frozen reveals determine the next index. The simulator records stores, including blind first stores, in its own cache. This memory is only for decoding descriptions.
+
+Mark positions belonging to the session's written set, using a fixed legal continuation to closing. Let $j$ be the number of marked positions in the first $T$ reveals. Tail marks number at most $r-j$. This accounting includes positions that are clean at the freeze and written later.
+
+\begin{lemma}[Finite two-batch bound]\label{finite}
+Let integers $0\le u\le d$ satisfy $T\le g_1 2^u$, $D\le g_2 2^d$. Put $a_0=b+d+1$, $c_0=H+d+1$, $\delta=d-u$, $g=g_1+g_2$. For either experiment,
+\begin{equation}\label{leanbound}
+ S\le E+e+g+\fl{\frac{a_0c_0 r}{a_0+\delta}},
+ \qquad 2^e\ge r+1.
+\end{equation}
+In fact one can drop $e$ by using self-delimiting block descriptions.
+\end{lemma}
+\begin{proof}
+In a vector of $n$ slots with at most $v$ occupied slots carrying $b'$ bits each, split into $g'$ blocks of length at most $2^{d'}$. Within each block list occupied offsets in order, each entry prefixed by a one and followed by its value. Terminate each block with a zero. The cost is at most $g'+(b'+d'+1)v$ bits. This works with empty blocks and zero-valued entries.
+
+\head{Description I.} Spend $U+S+E$ bits before the sparse code. For reading, give the host, dummy label and frozen external state. Supply the frozen records differing from the host in the revealed prefix, by reveal ordinal. Place these in a vector of length $N$ with an empty suffix. Simulate in order using the host at other reveals. This recovers $Y$ even for adaptive reads with side effects.
+
+
+For overwriting, give the host, $Y$ and the \emph{post}-batch external state. The deterministic fill regenerates the frozen array. Supply all post-batch differences from it in \emph{physical} address order. These differences require a store in the batch, hence there are at most $j$. The reconstructed post-state determines $Z$. There is no need to simulate an overwrite with an unknown argument.
+
+In either case $N\le g2^d$. The additional cost is at most $g+a_0j$.
+
+\head{Description II.} Give $Z$, the frozen external state and all $U$ frozen low bits in reveal order. For marked prefix positions give the frozen high fields by ordinal, in blocks of size $2^u$. For remaining positions outside the prefix give the exceptional high fields by tail ordinal, in blocks of size $2^d$. Unmarked high fields equal the address rank. The known commands now suffice to recover the entire permutation and frozen array, hence $X_0,Y$. The additional cost is at most
+\[
+ g+(H+u+1)j+(H+d+1)(r-j)=g+c_0r-\delta j .
+\]
+The distinction between physical order in Description I for writes and reveal order in Description II is essential.
+
+\head{Counting by class.} For fixed $j$, both codes are injective on the same triples. Pad to the class bounds. The smaller additional length is at most
+\[
+ g+\min(a_0j,c_0r-\delta j)\le g+\frac{a_0c_0r}{a_0+\delta}.
+\]
+Take the floor, multiply by at most $2^e$ classes and cancel $2^{U+S}$ against the $2^{U+2S}$ triples. This proves (\ref{leanbound}).
+
+\head{Independent check by mean length.} Use each code separately over uniform triples without transmitting $j$. Each is prefix-free because the fixed fields and the number of block terminators are public. Any injective prefix-free binary code on $2^n$ equally likely inputs has mean length at least $n$ by Kraft's inequality and convexity. Thus
+\[
+ S-E-g\le a_0\mathbb E j,\qquad
+ S-E-g\le c_0r-\delta\mathbb E j .
+\]
+Eliminating the common mean gives the improvement. One must not choose the shorter code per triple without identifying the code.
+\end{proof}
+
+\head{Locality penalty.} Take $d=\fl{\log H}$, $u=\fl{\log P}$ and the cheaper batch. If $P=H$ use $T\le N$, otherwise $T=O(PX)$. With minimal block counts, $g=O(X)$ and $E+e=O(L)$ for $r\le N$. First infer $r=\Omega(X)$, then divide. Expanding the coefficient in (\ref{leanbound}) gives
+\[
+ \frac{S}{r}\le H+d+1-\frac{(H+d+1)(d-u)}{b+2d+1-u}+O(1)
+             =L+F+O(1).
+\]
+The error is uniform since $\lambda^2/L=O(1)$ and $b\ge 2L$.
+
+\head{Family penalty.} For $K\ge L$ give the frozen low bits in physical order, the state, a witnessing pool and its high fields. This gives $S\le E+B+1+Hr$. If $B/X\le F$, inversion yields $S/r\le L+B/X+O(1)$ since $(B/X)^2/L=O(1)$. Otherwise the previous bound suffices.
+
+For $K<L$, only $r\le 2X$ needs attention. The union of the family has size $1\le J\le Kr$ since $E<S$. On union positions fix just $\ce{\log J}$ high bits to ranks in the union. Between them set each gap to the least key of the following rank interval and use extreme keys at the two ends. All other outside bits are fixed. Even for $J=1$ all remaining union bits are free. Counting only union positions gives
+\[
+ S\le E+\log K+r\ce{\log J},\qquad
+ S/r\le L-\lambda+\log K+O(1).
+\]
+Here $B/X=o(1)$. This proves the entire converse.
+
+\section{A scan construction and a finite separation}
+Take the longer run of length $\ell\ge N/2$. Odd local indices with two even neighbors are candidates. For an $h$-bit key prefix call a candidate eligible when its two neighbors agree in that prefix. By order the candidate has the same prefix. Each rejection consumes at least one step of rise along the even anchors. Hence at least $\fl{(\ell-1)/2}-(2^h-1)$ candidates qualify.
+
+\begin{lemma}[One selected row]\label{xor}
+A group of $2^q$ consecutive eligible candidates can store $h-1+q$ mutable bits in one record and be restored by a scan when $h\ge1$ and $h+q\le b$.
+\end{lemma}
+\begin{proof}
+XOR their low $q$-bit fields to obtain index $j$. Flip the highest bit of member $j$ relative to its anchor. Use the next $h-1$ bits and the low $q$ bits as data. Preserve the intervening field. The sole discrepancy among eligible candidates locates the row. Its original low field is $j$ XOR all other low fields. Its high prefix comes from its anchor. Neighboring groups may share anchors but never modify them. The argument includes $q=0$.
+\end{proof}
+
+Choose $h=H-O(1)$ so $2^h\le\ell/8$, and a power $2^q=\Theta(L)$ with sufficiently small constant. Then $Z=\ce{tw/(h-1+q)}$ groups fit since $Z=O(X)$. Opening scans with a forward cursor, revisiting each group a bounded number of times, and sets the data to zero. Access locates the requested slices by restarting the scan. Preserve markers and unused fields on writes. Closing repairs each group. The footprint is $Z$, the rate is $L+\lambda+O(1)$, and each phase or call takes $O(N)$ time with constant external words. This proves the unrestricted slow endpoint independently of the local construction.
+
+\subsection*{A symbolic finite witness}
+Take $L=2^{48}$, $N=2^L$, $m=N$, $S=N$, $k=w=L$, $b=2L$, $X=N/L$, $E=1024L$, unrestricted permissions. If \emph{either} complete batch probes at most $4X$ records, take $u=0,d=48,g_1=4X,g_2=X,e=L+1$. The coefficient in (\ref{leanbound}) is
+\[
+ \frac{(2L+49)(L+49)}{2L+97}=L+25-\frac{24}{2L+97}.
+\]
+As $X\ge1025L+1$, $S\le6X+(L+25)r$, hence $S<(L+32)r$. For scanning take $h=L-3$, $q=46$, $Z=\ce{S/(L+42)}\le X$. The group test holds since $2^h+2^q Z\le 3N/8$. We have $(L+41)Z\le S$. Thus $Z<r$ even if the cheap side is an overwrite. The scan uses only fixed counters, one word and one group at a time, well within 1,024 words. This is a finite inequality at a deliberately enormous size, not a memory allocation or a practical threshold.
+
+
+\section{Matching the intermediate probe budgets}
+The scan implementation has an obstacle. The $j$th group of eligible candidates can be arbitrarily displaced by earlier rejected candidates. We use a regular grid for the rows that serve requests and retain sequential scanning only for backups.
+
+\subsection{Windows for a small family or a residual message}
+In a sorted region of length $M'$ take the first $C$ disjoint blocks of length $r'$, $1\le C\le\fl{M'/r'}$. Some block has internal $h$-prefix rise at most $\fl{(2^h-1)/C}$ since the sum of these rises is at most $2^h-1$. The same holds with the next start as right endpoint, clipped at the last row. Pick the rightmost passing block. When $2^h\le C(r'+1)$, the chosen rise is at most $r'$.
+
+For $h>2$ let $v_i$ be the prefixes of such a block. Positions $i+v_i-v_0$ are strictly increasing in $[0,2r')$. Save $v_0$ and the three boundaries of the four buckets defined by the top two bits. Clear those bits in the block. They now contain a bitmap of $2r'$ bits. Reconstruct the original top two bits of each prefix from the boundaries and set its mark. The lower $h-2$ prefix bits stay readable throughout. Back up $J$ low words sequentially in the $r'(h-2)$ remaining prefix bits, with $Jw\le r'(h-2)$. Zero those low words. They are disjoint from the backup by $h+w\le b$. At closing restore them first. At the $i$th mark, numbered from zero, position $p_i$ recovers $v_0+p_i-i$. Write its lower $h-2$ bits only. Restore the top bits last. All passes are linear and each exposed word is directly accessible.
+
+For the fallback try increasing $r'$ on the longer run with
+\[
+ C=\min(2^B,\fl{\ell/r'}),\qquad h=\min(k,\fl{\log(C(r'+1))}).
+\]
+Stop at $r'(h-2)\ge s=tw$ with $h>2$. Compare the exponent with the block-count bit length before forming $2^B$. For sufficiently large fixed $c$ the length $\ce{s/(L-A-c)}$ works. Indeed this length lies between $X/2$ and $3X$ eventually, independently of the chosen fixed $c$. Thus $C=\Omega(\min(K,L))$ and $h\ge L-A-O(1)$ with a loss independent of $c$. The first passing length $R_0$ satisfies
+\begin{equation}\label{window}
+ LR_0\le S+AX+O(X)
+\end{equation}
+by $s=S+O(L)$ and $A^2/L=O(1)$. Each possible start accounts for one pool.
+
+\subsection{Public dimensions}
+Use the first $3M$ rows of the longer run in three regions of length $M=\fl{\ell/3}$. Set
+\begin{align*}
+ I&=\fl{s/(b-1)},\quad n=\fl{(M-1)/2},\quad h=\fl{\log M}-2,\quad v=h-2 .
+\end{align*}
+Choose $G=2^p$ as the largest power not exceeding $P$ with $4GI+1\le M$. Put $Y_0=b-H-p+8$. Choose the largest $0\le q\le\fl{\log h}$ with
+\[
+ 2^q\ce{IY_0/(h-1+q)}+2^h\le n,\qquad D_c=h-1+q .
+\]
+For $0\le a\le I$ the region footprints are
+\[
+ a,\qquad Z(a)=\ce{aY_0/D_c},\qquad W(a)=\ce{(s-a(b-1)+w)/v}.
+\]
+The first region exposes $t_a=\fl{a(b-1)/w}$ words. The third is the window just proved, using all full blocks in its region at width $h$. Indeed $2^h+W(0)\le M$ eventually, and $\fl{M/r'}(r'+1)\ge M-r'+1$. Its $t-t_a$ words fit because $(t-t_a)w\le s-a(b-1)+w$. The middle region stores one backup packet per group as in Lemma~\ref{xor}.
+
+All choices are feasible for sufficiently large $N$. We have $M=\Theta(N)$, $h=L+O(1)$, $I,W(0)=O(X)$ and $P\le H$. Thus $G=\Theta(P)$, $p=\log P+O(1)$. Also $Z(I)=O(X)$ uniformly in the exponent under consideration, and $n-2^h=\Omega(N)$. A sufficiently small constant times $L$, rounded down to a power of two, works for $2^q$, so $q=\lambda+O(1)$.
+
+\subsection{Regular groups despite arbitrary jumps}
+Skip the first two regions when $a=0$. Otherwise take $C=\fl{(M-1)/(4Ga)}$ consecutive slabs, each spanning $4Ga$ steps and sharing one endpoint with the next. With high $H$ bits interpreted as integers, choose a slab of total rise at most $(2^H-1)/C$ by telescoping. Use the rightmost passing slab. Divide it into $a$ groups of $4G$ steps each. Every group has $2G$ odd candidates with even anchors.
+
+For group $i$ let $l_i,r_i$ be the high-$H$ values at its boundaries, and $\Delta_i=r_i-l_i$. Choose the least $s_i\ge0$ such that
+\[
+ \fl{r_i/2^{s_i}}-\fl{l_i/2^{s_i}}\le G .
+\]
+This exists with $s_i\le H-1$ since $G\ge1$. At width $h_i=H-s_i$ at most $G$ candidates are rejected. Restrict to the first $G$ eligible rows. XOR their low $p$-bit fields to select one by rank as in Lemma~\ref{xor}.
+
+\begin{lemma}[Aggregate loss]\label{loss}
+For all sufficiently large $N$, $\sum_i s_i\le8a$ even though a single $s_i$ can exceed eight.
+\end{lemma}
+\begin{proof}
+Since $C\ge (M-1)/(8Ga)$, $M-1\ge N/7$ eventually and $2^H<2N$,
+$\sum_i\Delta_i\le112aG$. Minimality for $s_i>0$ implies $\Delta_i>G2^{s_i-1}$. Thus $G2^{s_i}\le G+2\Delta_i$ for every group. Averaging gives a mean of $2^{s_i}$ at most $225<256$. Convexity proves the claim. The integer inequality $128s\le768+2^s$ for $s\ge0$ also suffices.
+\end{proof}
+
+\subsection{Execution and exact restoration}
+In the chosen row retain neither its high $h_i$ bits nor its low $p$ bits. The former come from the left anchor, the latter from the selected rank XOR all the other low fields among the first $G$ eligible rows. Send the remaining $b-h_i-p$ original bits to a sequential packet buffer. By Lemma~\ref{loss} their total is at most $aY_0$. Only after copying the field into the stream, set the top bit to the complement of the anchor's top bit and clear all other $b-1$ bits. Finish a partial packet by padding zeros and fill any unused packets with zeros. The packet writer uses disjoint groups in the middle region and retains a forward cursor.
+
+\head{Lookup without recomputing $s_i$.} Scan the group's $4G+1$ rows. Look for an odd row whose two neighboring top bits agree while its own differs. There is exactly one. The selected row satisfies the predicate, and every other candidate with agreeing neighbor bits had that bit by monotonicity. This remains true for candidates excluded from the XOR. All even rows stay intact. A test of just the left neighbor would fail at a jump.
+
+Logical word $j<t_a$ starts at bit $jw$ in the concatenation of the $a$ fields of size $b-1$. Divide to find its group and offset. At most two groups are needed since $b-1\ge w$. Concatenate the slices on read and replace just those bits on write. With cached row values, each group costs $4G+1$ reads and at most one store. The bound per call is $8G+4$. Other words use the window. Packed intervals are disjoint and no call modifies a marker, an anchor or a backup. Mask invalid tail bits.
+
+Close the window. Replay the first-region groups in order, recomputing the local width and the selected rank. Read exactly the original field length from the middle stream, preserving any residual bits across group boundaries. Reinsert the three fields at the selected address. Only after all requested bits have been retrieved repair every middle group, including padding groups. This ordering never removes a still-needed packet. The two regions have independent anchors and no restored row is an anchor for a later group.
+
+Slab tests, all scans and all cursor rescans cost $O(N)$ in each phase. Even a loop of $s_i+1$ shifts to choose a local width has total cost $O(a)$ by Lemma~\ref{loss}. Each packet transfer exhausts a field or fills a packet. The only live state is a bounded number of indices, counters, partial fields, bucket boundaries and descriptors. No offset list or reference host is stored.
+
+
+\section{Paying for the written sets}
+Let $e_M=\fl{\log M}+1$, $g_0=\ce{n/2^d}$ with $d=\fl{\log H}$. A sufficient description budget is
+\begin{equation}\label{pay}
+ J(a)=2e_M+(p+1)a+g_0+(d+1)Z(a).
+\end{equation}
+Use two local starts for slab and window, with zero for an absent slab. For each regular group give its selected odd slot among $2G$ possibilities, not its rank among eligible candidates. In the middle region use the block code of Lemma~\ref{finite} on the $n$ physical candidate slots with empty value fields. Rejected candidates still consume physical positions. Restrict decoding to valid descriptions. This defines at most $2^{J(a)}$ pools of size $a+Z(a)+W(a)$. Descriptions only count possibilities. They are never held in registers. Every write lies in the appropriate pool.
+
+Minimize the footprint over the fallback and the $a$ with $J(a)\le B$, using a fixed tie rule. The choice of plan precedes inspection of the host, so no union over competing plans is required. There are $O(X)$ trials for each search. Even allowing $O(L)$ steps per bit-length calculation, planning takes $O(N)$ time.
+
+\begin{proof}[Completion of Theorem~\ref{main}]
+For analysis let $0\le f\le1$ and $a=\fl{fs/(b-1)}$, $Z=Z(a)$, $W=W(a)$. Uniformly,
+\begin{align*}
+ a&=f(L/b)X+O(X/L+1),\\
+ Z&=f(1-L/b)X+O(X\lambda/L+1).
+\end{align*}
+For the second line use $D_c=L+\lambda+O(1)$ and $Y_0=b-L-p+O(1)$. Preserve the packet balance $ZD_c=aY_0+O(L)$ before rounding. This yields
+\begin{align*}
+ L(a+Z)&=a(b-1)-pa-\lambda Z+O(X),\\
+ LW&=s-a(b-1)+O(X).
+\end{align*}
+Since $g_0=O(X)$, $p=\log P+O(1)$ and $\lambda^2/L=O(1)$, we obtain
+\[
+ J(a)=fFX+O(X),\qquad L(a+Z+W)=S-fFX+O(X).
+\]
+For $K\ge L$ let $cX$ bound the positive error in $J$. At $B\le cX$ the fallback suffices. Otherwise choose $f=\min(1,(B-cX)/(FX))$. This integer candidate fits and gives the claim after inversion, as $F^2/L=O(1)$. For $K<L$ use (\ref{window}) and $B/X=o(1)$. All constants depend only on the allowed size and resource constants.
+\end{proof}
+
+\begin{corollary}[Strict separation and its failure under one-sided relaxation]
+With unrestricted permissions fix $P_w=N$. Increasing $P_r$ from $1$ to $N$ gains $(L/b)\lambda+O(1)$ bits per record. With $P_w=1$ the same change gains only $O(1)$. More generally the gap between both slow and both fast under a common family budget is
+\[
+ \min(B/X,\lambda)-\min(B/X,(1-L/b)\lambda)+O(1).
+\]
+\end{corollary}
+\begin{proof}
+Subtract the two uniform rates. Since $2L\le b\le c_bc_wL$, the unrestricted gain diverges. In records saved it is $\Theta(S\lambda/L^2)$, a vanishing fraction of the footprint. In particular no divergent gain follows at polynomial $K$. For unrestricted permissions a bounded loss from the slow optimum requires and suffices that both probe scales be $\Omega(L)$.
+\end{proof}
+This is an optimal-rate statement. A particular data structure could have different constants, including a finite advantage when only the read cap is relaxed.
+
+\newpage
+\section{Adversarial checks and implementation evidence}
+\head{An invalid shortcut.} On the four-row rank subfamily with two free low bits per row, let two intact low fields select one of the other rows. Store a two-bit message by XOR into its known high rank. At zero the host is clean. An overwrite to a nonzero value changes one row despite the absence of any frozen changes. A count using only frozen exceptions would give the wrong $j$ for the overwrite argument. On 4,096 overwrite triples in a variant with a redundant tail mark, this shortcut undercharged 768 triples. Both full encoders were injective on those 4,096 triples and on 4,096 read triples.
+
+\head{Concentration and false marks.} At $N=2^{20}$, $m=N$, $a=1024$, $G=1$, one slab can have a single group with even values $0,2048,4096$ and no rise elsewhere. The slab has $C=85$ choices and the allowed rise exceeds 4,096. Put the jump in the rightmost slab, equalize earlier values to zero and hold later values constant. Both candidates fail if one always drops eight bits. The minimal shift is twelve. Separately, the sorted bits $0,1,1,1,1$ become $0,1,1,0,1$ after marking position three. A left-only detector accepts both positions one and three. Testing both anchors accepts only three.
+
+\head{Further finite checks.} The separate Python audit examined 13,648 sorted local sequences and 1,533,632 replacement cases. It also checked 1,130,616 class inequalities and 162,159 finite sums for $2\le N\le24$. These tests probe boundary mistakes, not the universal quantifiers.
+
+\head{Physical runs.} Two C++20 kernels implement the direct scan and the regular groups. The baselines are the earlier variable bitmap window V and the window-or-scattered planner F87. All run on the same 224 generated inputs with $N\in\{8192,16347,65536,131072\}$, four splits, two width configurations and seven key patterns. The data payloads and command streams are seeded. Each session performs eight operations per work word in total, including a complete fill, a second full overwrite, intervening reads, random requests and a reverse check. A separate harness checks each read, distinct written addresses and the entire restored array. The implementation uses 64-bit arithmetic on these ranges. It records logical probes, not elapsed time.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Method & Addresses & Record loads & Max read & Max update\\\midrule
+V & 27,734 & 559,877 & 1 & 2\\
+F87 & 28,168 & 522,646 & 1 & 2\\
+Regular groups, $P=1$ & 32,648 & 3,235,794 & 10 & 12\\
+Regular groups, $P=8$ & 30,716 & 10,250,670 & 66 & 68\\
+Direct scan & 19,901 & 4,908,737,244 & 124,991 & 126,535\\\bottomrule
+\end{tabular}
+\end{center}
+Each row sums session footprints and all loads across the same 224 inputs. The maxima count all record probes in one call. For regular groups we deliberately force the largest affordable allocation to exercise the construction rather than choosing the finite winner. Thus $P$ denotes a scale and the per-call bound is $8P+4$. The direct scan saves 28.24 percent of addresses versus V here but makes thousands of times as many loads. It does not demonstrate a practical acceleration. Repeated patterns share public dimensions.
+
+An additional 255 sessions used 17 allocation levels at each of five scales and three key patterns at $N=m=262144$, $k=w=18$, $b=36$, $t=910$ with 17 valid final bits. At $P=16$, budgets 2,765, 5,545 and 8,325 bits gave footprints 1,367, 1,240 and 1,114 respectively. These are measured costs of the three-region plan, not finite lower bounds. Across all 1,935 sessions every one of 3,231,536 commands and all final restorations passed. An additional 1,875 arbitrary-precision layout checks allocate no host arrays.
+
+\newpage
+\subsection*{Budget sweep at fixed host size}
+\begin{center}\sffamily\small
+\setlength{\unitlength}{1pt}
+\begin{picture}(390,180)
+\put(5,171){\textbf{\color{ink}Measured addresses written per session}}
+\color{black!18}
+\multiput(46,32)(0,20){7}{\line(1,0){310}}
+\multiput(46,32)(50,0){7}{\line(0,1){120}}
+\color{ink}
+\put(196,0){\makebox(0,0){Permission budget $B$ in bits}}
+\put(46,18){\makebox(0,0){2500}}
+\put(39,32){\makebox(0,0)[r]{1100}}
+\put(96,18){\makebox(0,0){3500}}
+\put(39,52){\makebox(0,0)[r]{1150}}
+\put(146,18){\makebox(0,0){4500}}
+\put(39,72){\makebox(0,0)[r]{1200}}
+\put(196,18){\makebox(0,0){5500}}
+\put(39,92){\makebox(0,0)[r]{1250}}
+\put(246,18){\makebox(0,0){6500}}
+\put(39,112){\makebox(0,0)[r]{1300}}
+\put(296,18){\makebox(0,0){7500}}
+\put(39,132){\makebox(0,0)[r]{1350}}
+\put(346,18){\makebox(0,0){8500}}
+\put(39,152){\makebox(0,0)[r]{1400}}
+\color{ink}\linethickness{1pt}
+\qbezier(59.3,138.8)(66.0,137.2)(72.7,135.6)
+\put(59.3,138.8){\circle*{3.5}}
+\qbezier(72.7,135.6)(79.3,134.0)(85.9,132.4)
+\put(72.7,135.6){\circle*{3.5}}
+\qbezier(85.9,132.4)(92.5,130.6)(99.1,128.8)
+\put(85.9,132.4){\circle*{3.5}}
+\qbezier(99.1,128.8)(106.0,127.2)(112.8,125.6)
+\put(99.1,128.8){\circle*{3.5}}
+\qbezier(112.8,125.6)(119.4,123.8)(126.0,122.0)
+\put(112.8,125.6){\circle*{3.5}}
+\qbezier(126.0,122.0)(132.7,120.4)(139.3,118.8)
+\put(126.0,122.0){\circle*{3.5}}
+\qbezier(139.3,118.8)(145.8,117.0)(152.4,115.2)
+\put(139.3,118.8){\circle*{3.5}}
+\qbezier(152.4,115.2)(159.3,113.4)(166.2,111.6)
+\put(152.4,115.2){\circle*{3.5}}
+\qbezier(166.2,111.6)(172.8,110.0)(179.4,108.4)
+\put(166.2,111.6){\circle*{3.5}}
+\qbezier(179.4,108.4)(186.0,106.6)(192.6,104.8)
+\put(179.4,108.4){\circle*{3.5}}
+\qbezier(192.6,104.8)(199.2,103.2)(205.8,101.6)
+\put(192.6,104.8){\circle*{3.5}}
+\qbezier(205.8,101.6)(212.7,99.8)(219.6,98.0)
+\put(205.8,101.6){\circle*{3.5}}
+\qbezier(219.6,98.0)(226.2,96.4)(232.8,94.8)
+\put(219.6,98.0){\circle*{3.5}}
+\qbezier(232.8,94.8)(239.3,93.0)(245.9,91.2)
+\put(232.8,94.8){\circle*{3.5}}
+\qbezier(245.9,91.2)(252.5,89.4)(259.1,87.6)
+\put(245.9,91.2){\circle*{3.5}}
+\qbezier(259.1,87.6)(266.0,86.0)(272.9,84.4)
+\put(259.1,87.6){\circle*{3.5}}
+\put(272.9,84.4){\circle*{3.5}}
+\put(278.9,86.4){\makebox(0,0)[l]{$P=1$}}
+\color{orange!80!black}\linethickness{1pt}
+\qbezier(59.3,138.8)(66.9,136.4)(74.6,134.0)
+\put(59.3,138.8){\circle*{3.5}}
+\qbezier(74.6,134.0)(82.2,131.6)(89.7,129.2)
+\put(74.6,134.0){\circle*{3.5}}
+\qbezier(89.7,129.2)(97.4,126.8)(105.0,124.4)
+\put(89.7,129.2){\circle*{3.5}}
+\qbezier(105.0,124.4)(112.9,122.0)(120.8,119.6)
+\put(105.0,124.4){\circle*{3.5}}
+\qbezier(120.8,119.6)(128.3,117.0)(135.9,114.4)
+\put(120.8,119.6){\circle*{3.5}}
+\qbezier(135.9,114.4)(143.6,112.2)(151.3,110.0)
+\put(135.9,114.4){\circle*{3.5}}
+\qbezier(151.3,110.0)(158.8,107.4)(166.3,104.8)
+\put(151.3,110.0){\circle*{3.5}}
+\qbezier(166.3,104.8)(174.2,102.2)(182.1,99.6)
+\put(166.3,104.8){\circle*{3.5}}
+\qbezier(182.1,99.6)(189.8,97.4)(197.4,95.2)
+\put(182.1,99.6){\circle*{3.5}}
+\qbezier(197.4,95.2)(205.0,92.6)(212.6,90.0)
+\put(197.4,95.2){\circle*{3.5}}
+\qbezier(212.6,90.0)(220.2,87.8)(227.9,85.6)
+\put(212.6,90.0){\circle*{3.5}}
+\qbezier(227.9,85.6)(235.8,83.0)(243.7,80.4)
+\put(227.9,85.6){\circle*{3.5}}
+\qbezier(243.7,80.4)(251.2,78.0)(258.8,75.6)
+\put(243.7,80.4){\circle*{3.5}}
+\qbezier(258.8,75.6)(266.4,73.2)(274.1,70.8)
+\put(258.8,75.6){\circle*{3.5}}
+\qbezier(274.1,70.8)(281.6,68.2)(289.2,65.6)
+\put(274.1,70.8){\circle*{3.5}}
+\qbezier(289.2,65.6)(297.1,63.2)(304.9,60.8)
+\put(289.2,65.6){\circle*{3.5}}
+\put(304.9,60.8){\circle*{3.5}}
+\put(310.9,62.8){\makebox(0,0)[l]{$P=4$}}
+\color{teal}\linethickness{1pt}
+\qbezier(59.3,138.8)(67.9,135.6)(76.5,132.4)
+\put(59.3,138.8){\circle*{3.5}}
+\qbezier(76.5,132.4)(85.1,129.4)(93.8,126.4)
+\put(76.5,132.4){\circle*{3.5}}
+\qbezier(93.8,126.4)(102.4,123.2)(111.0,120.0)
+\put(93.8,126.4){\circle*{3.5}}
+\qbezier(111.0,120.0)(119.9,116.8)(128.8,113.6)
+\put(111.0,120.0){\circle*{3.5}}
+\qbezier(128.8,113.6)(137.4,110.4)(146.0,107.2)
+\put(128.8,113.6){\circle*{3.5}}
+\qbezier(146.0,107.2)(154.6,104.2)(163.3,101.2)
+\put(146.0,107.2){\circle*{3.5}}
+\qbezier(163.3,101.2)(171.9,98.0)(180.5,94.8)
+\put(163.3,101.2){\circle*{3.5}}
+\qbezier(180.5,94.8)(189.4,91.4)(198.3,88.0)
+\put(180.5,94.8){\circle*{3.5}}
+\qbezier(198.3,88.0)(206.9,85.0)(215.5,82.0)
+\put(198.3,88.0){\circle*{3.5}}
+\qbezier(215.5,82.0)(224.1,78.8)(232.8,75.6)
+\put(215.5,82.0){\circle*{3.5}}
+\qbezier(232.8,75.6)(241.4,72.6)(250.0,69.6)
+\put(232.8,75.6){\circle*{3.5}}
+\qbezier(250.0,69.6)(258.9,66.2)(267.8,62.8)
+\put(250.0,69.6){\circle*{3.5}}
+\qbezier(267.8,62.8)(276.4,59.8)(285.0,56.8)
+\put(267.8,62.8){\circle*{3.5}}
+\qbezier(285.0,56.8)(293.6,53.6)(302.3,50.4)
+\put(285.0,56.8){\circle*{3.5}}
+\qbezier(302.3,50.4)(310.9,47.2)(319.5,44.0)
+\put(302.3,50.4){\circle*{3.5}}
+\qbezier(319.5,44.0)(328.4,40.8)(337.3,37.6)
+\put(319.5,44.0){\circle*{3.5}}
+\put(337.3,37.6){\circle*{3.5}}
+\put(343.3,39.6){\makebox(0,0)[l]{$P=16$}}
+\end{picture}
+\end{center}
+The ramp input is shown. Dots are physical runs. Each series tries $a=\fl{iI/16}$ for $0\le i\le16$, at its own budget $J(a)$. Lines guide the eye. The group scale changes the price of a carrier and therefore the sampled horizontal coordinates. The common first point is the window in the right third. These are deliberately forced mixed layouts, not an envelope over the other methods.
+
+\head{What the checks do not establish.} In the common subset of 112 inputs admitting all five group scales, moving from $P=1$ to $P=16$ reduces the sum of footprints from 27,902 to 25,704, still above V's 23,940. The analytic gain can be obscured by finite padding, unused capacity, conservative loss allowances and integer widths. Neither a favorable scan result nor an unfavorable regular-group result proves or refutes the asymptotic theorem.
+
+\head{Scope of verification.} The accompanying Lean file proves the two finite encodings, the class bound (\ref{leanbound}) and the symbolic comparison under explicit batch hypotheses. It also checks the mean shift bound from minimality and a rise budget, and the two-anchor predicate. It assumes an abstract deterministic batch with causal reveals, recoverability, untouched-record and footprint properties. It does not certify C++ execution, the expected-length variant, the full layout or the asymptotic theorem. Those arguments are mathematical proofs in this paper.
+
+
+\newpage
+\section{A strict gap on an executable instance}
+We now assume a bound on every call after every legal history. This strengthens the single-batch premise used in the converse. We also change the external state allowance and the message density relative to the symbolic witness in Section 3. The two examples answer different finite questions.
+
+\begin{theorem}\label{strict}
+Consider one sorted run with $N=2^{27}$ records, each with a 27-bit key and 27 arbitrary payload bits. Supply 2,880 work words of 27 bits each, initially zero. Allow at most 1,728 bits of external mutable state, unrestricted write positions and any finite sequence of reads and overwrites. Count the union of all addresses written, including opening, temporary, same-value and restoration stores.
+\begin{enumerate}
+\item If every read takes at most four record probes, or every overwrite takes at most four record probes, the worst-case footprint is at least \textbf{2,062} records.
+\item Without either fast cap, \textbf{2,047} records suffice with at most $4N$ probes per call, linear opening and closing, and the same state allowance.
+\end{enumerate}
+\end{theorem}
+
+Here a probe is a record load or store, including loads during an overwrite. The deterministic program has exclusive access and no clock, external history or oracle. A later read can modify memory. Its returned value must still be correct. All bits must be restored at their original addresses. The assertion holds with a common slow overwrite cap of $4N$ when only the read cap is varied. It also holds with the roles reversed. It does not claim a gap of fifteen records between two \emph{fast} interfaces.
+
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Quantity & Records\\\midrule
+Achievable by scanning, proved and executed &2,047\\
+Required by either fast cap, proved &2,062 or more\\
+Executed fast window, one implementation &3,111\\\bottomrule
+\end{tabular}
+\end{center}
+For this fixed instance the workspace density is $77{,}760/2^{27}$. No claim is made that this is a practical crossover at other densities. The separation certified by the first two numbers is at least 15. The observed difference of 1,064 includes an unknown amount of implementation slack.
+
+\newpage
+\subsection{Why a common set is available after a prefix}
+Fix one original host $x$. For every possible finite history after opening and before closing, take the set of addresses written so far. This is a nonempty family of subsets of a finite universe. A history can always be closed. Consequently every such set has size at most the guaranteed footprint $r$.
+
+\begin{lemma}[Maximal prefix]\label{max}
+There exists a legal prefix depending only on $x$ such that all subsequent pre-closing writes for every continuation lie in a single set $W_x$ of size at most $r$.
+\end{lemma}
+\begin{proof}
+Choose a realized set of maximum cardinality and a realizing prefix, resolving ties once for each host. An extension before closing produces a superset in the same family. A strict increase contradicts maximality.
+\end{proof}
+This selection is a counting device. The program need not compute the history or retain the set. A closing operation might use further addresses. We charge the prefix through the tested batch only. The cap on the whole session still applies.
+
+\topic{Why the order of quantifiers matters.} Suppose the first update selects one of three locations by its argument and all later writes remain there. A retained slot identifies the location. Each history can have footprint one, yet no singleton covers all histories before the initial selection. Choosing an arbitrary common set at time zero would be invalid. Lemma~\ref{max} instead chooses a host-dependent history \emph{before} choosing the two independent messages. This requires repeatable worst-case access guarantees. It does not follow from just one designated cheap batch immediately after initialization.
+
+\topic{Hard inputs.} Fix the high $H=27$ bits at address $i$ to the rank $i$. The remaining $U=27N$ bits are free. Write $S=77,760$ and $b=54$. After the chosen prefix, overwrite the entire workspace with a message $y$ in increasing word order. This produces the frozen state. The array and registers determine $x,y$, because a legal alternative continuation reads the message and closes. No information from that hypothetical continuation is supplied.
+
+\topic{Experiment.} If reads are cheap, read every word in order and adjoin a dummy independent $S$-bit label $z$. If overwrites are cheap, replace the entire workspace by $z$, also in order. The post-batch state determines $z$ even though the overwrite need not return any data. Each experiment admits exactly $2^{U+2S}$ triples $(x,y,z)$. Each touches at most $T=4\cdot 2880=11,520$ distinct addresses. Order the addresses by first touch, including blind stores. Pad to $T$ by unused indices in increasing order and append the rest in increasing order.
+
+\newpage
+\subsection{Two encodings at a numerical cut}
+Let $j$ be the number of members of $W_x$ among the first $T$ positions, padding included. It counts touched paid addresses even when the stored value has never changed. Assume $r\le 2061$. Both codes below spend $U+S+E$ bits before their variable part, where $E=1,728$.
+
+\topic{Low intersection, $j\le1369$.} Supply the host and a mask in the canonical sorted list of $W_x$, padded to 2,061 slots. For reading, supply the dummy $z$, the frozen registers and the $j$ frozen records in the mask, in physical order. Every other touched address still has its original value at the freeze. Simulate the fixed reads to recover $y$. For overwriting, supply $y$, the \emph{post}-batch registers and the $j$ post-batch records in the mask. The original host and $y$ determine the freeze because the history was fixed per host. Outside the mask no batch store occurred. Reconstruct the post-batch state and hence $z$. Neither case requires a mask oracle. Its $j$ values fit after padding in
+\[
+ 2061+54\cdot1369=75,987\quad\text{additional bits.}
+\]
+
+\topic{Fixed large intersection.} For a fixed $j\ge1370$ supply $z$, the frozen registers and the low 27 bits of every frozen row in reveal order. For the first $T$ positions supply the high bits at the $j$ marked places. Other high bits equal their physical rank. Simulate the commands with a cache recording later writes, even when the first access is a blind store. The next first address is determined by the known state, commands and previous reveals. This recovers the prefix and its permutation. Outside it, at most $r-j$ high fields differ from rank. Listing these reconstructs the frozen state and hence $x,y$.
+
+Use blocks of eight positions in the prefix and $2^{17}$ in the tail. Each entry has a continuation bit, its offset within the block in reveal order, and its 27 high bits. End each block with a zero. The additional length at fixed $j$ is at most
+\[
+ \underbrace{1440+31j}_{\text{prefix}}+
+ \underbrace{1024+45(2061-j)}_{\text{tail}}
+ =76029-14(j-1370).
+\]
+There are $\ceil{(N-T)/2^{17}}=1024$ tail blocks. No physical address list is required.
+
+\topic{Accounting.} Normalize cardinalities by $2^{U+S+E}$. The small class contributes at most $2^{75987}$, the class $j=1370$ at most $2^{76029}$, and the rest together at most $2^{12}2^{76015}$. Their sum is strictly less than $2^{76032}=2^{S-E}$. Missing classes, including when $r<1370$, contribute zero. This contradiction proves the first claim of Theorem~\ref{strict}.
+
+
+\newpage
+\subsection{A matching interface for the slow side}
+Use the high 25 bits of each sorted key. An odd index with two even neighbors is eligible when both neighbors agree in these bits. Every rejection consumes a unit of rise along the even anchors. There are at least
+\[
+ \floor{(N-1)/2}-(2^{25}-1)=33,554,432
+\]
+eligible positions. In order, take 2,047 groups of $2^{14}$ eligible positions. They require 33,538,048 positions.
+
+In each group take the XOR of the original low 14-bit symbols. This is a zero-based rank $a$. Only the row at that rank is written. Its original high 25 bits are known from the left anchor. Complement the top bit relative to the anchor to mark the row. Use the next 24 bits and the low 14 bits as a mutable packet. Preserve the 15 intervening bits. Opening zeroes all packets, exposing $2047\cdot38=77,786$ bits, of which 26 are padding. Closing locates the unique marked eligible row, restores the high prefix and recovers the original low symbol as $a$ XOR the other group symbols. No anchor changes and future eligibility depends only on anchors.
+
+\topic{Access and space.} A work word crosses at most two consecutive packets. Scan eligible positions in order, retaining the last row and next cursor if useful. A backward miss restarts at the beginning. Never restart between the two adjacent packets of the same call. Each scanned candidate costs at most three loads. Add at most two packet loads and two stores, so $3\floor{(N-1)/2}+4<4N$. Opening needs at most one rescan per disjoint group. Closing takes one scan.
+
+For concreteness, a sequential register implementation can reserve 4 words for base and cursor state, 10 for arguments, bit indices and word assembly, 10 for group counters, rank, parity and chosen address, 12 for six double-word fields, 16 for arithmetic and masks and 8 for control and returns. These 60 words of 27 bits leave four of the allowed 64 unused. All row indices fit in 27 bits. Use the candidate count as the loop bound and an all-ones 27-bit mask instead of storing the exclusive endpoint $2^{27}$. Fields and intermediate masks fit two limbs. No recursion, directory or caller history is needed. This is an abstract RAM allocation. The testing executable includes separate references, a store bitmap and counters. This completes the second claim of Theorem~\ref{strict}.
+
+\topic{Fast feasibility.} A block of 3,111 rows with internal key rise at most 3,111 exists by telescoping over disjoint blocks. Save its first key and the three boundaries of the top-two-bit buckets. Encode the sorted keys by marks $i+v_i-v_0$ in the two-bit planes of the block. The remaining $25\cdot3111$ prefix bits suffice to back up the low work fields. A user load takes one probe and a masked update two. This exhibits a nonempty fast class.
+
+\newpage
+\section{Threshold, experiments and scope}
+With unrestricted permissions the deficit from slow capacity is
+\[
+ (L/b)\log_2(L/P)+O(1).
+\]
+Both budgets must be $\Omega(L)$ for a bounded loss. This does not characterize equality of the leading normalized coefficient. For $b=2L$, choosing $P=L/\lambda$ up to rounding loses $\tfrac12\log_2\lambda+O(1)$ bits per record, which diverges even though the normalized gain tends to one. An oscillation between $P=1$ and $P=H$ gives unbounded loss along a subsequence, not divergence along the full sequence. If the permission budget already binds, the unrestricted threshold need not be necessary.
+
+\topic{The finite instance.} Each run below uses one array of $2^{27}$ physical containers, with 54 accessible host bits per record. Host records are regenerated for comparison at closing. A separate bitmap charges every store from opening onward. The scan caches only the most recently located group and a resume cursor. Each run performs 17,310 operations including two full fills, backward misses and readbacks.
+\begin{center}
+\small\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Host & Fast rows & Scan rows & Scan overwrite batch & Scan read batch\\\midrule
+Flat, last XOR rank & 3,111 & 2,047 & 100,623,846 & 100,618,995\\
+Rank & 3,111 & 2,047 & 167,699,940 & 167,695,089\\
+Early rise & 3,111 & 2,047 & 167,732,708 & 167,727,857\\
+Staircase & 3,111 & 2,047 & 100,755,110 & 100,750,259\\\bottomrule
+\end{tabular}
+\end{center}
+The fast baseline uses 5,760 and 2,880 probes in the corresponding batches. Probe counts include internal reads during stores. A small footprint is not evidence of a speedup.
+
+\topic{Regular groups.} An independent bit oracle reconstructed the selected slots, packets, bitmap, replacement contents and serialized permission sets in 1,874 sessions of the grouped kernel. All 11,244 array checks passed. The tests included 775,357 cross-carrier operations, 72 sessions with zero backup exponent and 144 with group size restricted by the region. A separate integer sweep checked 3,375 budgeted layouts.
+
+\topic{Verification boundary.} The Lean extension proves a maximal-set lemma, restricted injection, finite cut and numerical exclusion in a resumable abstract batch interface. This interface assumes valid continuation after every chosen prefix, causal access, recovery and the stated cardinality and probe bounds. Its applicability to an online program follows by the mathematical argument in the maximal-prefix argument. The code does not verify a compiler, the 60-word allocation, the full scanning program, or all asymptotics. The new counts and oracle are separate checks by the same investigator. There was no external blind review.
+
+\newpage
+\section{Context and implications}
+\subsection{Three address rules}
+The footprint criterion counts addresses, including transient changes that leave no trace at closing. At constant probe scales, Theorem~\ref{main} implies three different rates, each up to a bounded additive error.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Allowed region & Work bits per reserved record\\\midrule
+One fixed set & $L-\lambda$\\
+One movable contiguous interval & $L$\\
+Arbitrary positions & $L+(1-L/b)\lambda$\\\bottomrule
+\end{tabular}
+\end{center}
+For the interval upper bound there are at most $N$ possible starts after extending any short interval to length $r$. For the lower bound take the window construction of Section 4 with $K=\ceil L$. Its blocks are intervals. The fixed and unrestricted endpoints use $K=1$ and $K=2^N$. Both adjacent gaps diverge, but all three have $R=(1+o(1))S/L$. Optimizing over families of polynomial size at least $L$ gives the middle rate. Their members need not be intervals. The lower bound on achievable capacity need not hold for every prescribed family.
+
+\subsection{Relation to existing techniques}
+Sorting and graph algorithms already use the redundancy of a sorted block \cite{radix,graph}. Inverting a capacity of $r\log r-O(r)$ predicts the fixed-set endpoint. The restore model \cite{restore} and reversible embedding \cite{hide} motivate exact recovery. Hutton and Melrod describe restorable buffers \cite{buffers}. Lossy catalytic computation \cite{cat} illustrates how a selected position can carry information. Here the chosen record must be rediscovered and the host must be restored exactly.
+
+Write-efficient memory \cite{wem} considers costs of state changes. Combinatorial metrics \cite{metric} suggest a family covering a support. We charge the union of writes during a session, even if the final difference vanishes. Probe bounds and local compression \cite{rank,local} motivate counting restricted observations. Our encoder must also preserve an arbitrary host while maintaining an independent mutable message. The claim concerns the joint rate under those constraints. No priority claim is made for compression, XOR recovery, or the use of positions in isolation.
+
+\subsection{Limitations and reproducibility}
+The finite comparison uses logical probes. Distinct addresses, total stores and dirty pages can favor different layouts. The additive constant, tight bounds at specific densities and an end-to-end machine proof remain open. The accompanying source includes deterministic input generators, complete session rows, the proof file and a comparison against a separately materialized bit image. The compact implementation tests bounded widths. Arbitrary-precision layouts are arithmetic checks only.
+
+\head{Disclosure.} The project initiator proposed the research direction. OpenAI ChatGPT (Codex) assisted extensively with derivations, counterexample searches, programming, experimental analysis and writing. This draft has not undergone external peer review.
+\newpage
+\appendix
+\section{A separate check of the asymptotic converse}
+The maximal-prefix argument was used for the finite result. To check Theorem~\ref{main} without it, start after a single fill. Now $L=\log_2 N$, $H=\ceil L$, $X=S/L$, $\lambda=\log_2 L$. Assume $S=\Theta(N)$, $H\le k\le w=O(L)$, $k+w\le b=O(w)$, and $E=O(w)$. A full cheap batch touches at most $T$ distinct addresses. Pad as before and let $D=N-T$.
+
+For reading, let $k_0$ count frozen records differing from the host in the prefix. For overwriting let it count actual record differences between the two snapshots. Let $i$ and $j$ count frozen high fields differing from rank in prefix and tail. In both cases
+\[
+ i+j\le r,\qquad k_0+j\le r .
+\]
+The second inequality uses disjoint regions. We make no assertion that the $k_0$ changed rows were high-field exceptions at the freeze.
+
+\topic{Weighted count.} If labels inject into a fixed $m$-bit field and sparse vectors, assign each vector of weight $a$ a factor $2^{-va}$. Summing over a length-$n$ vector with $q$ nonzero symbols gives $(1+q2^{-v})^n$. The mean of the product weights on uniform labels is at least $2^{-\mathbb E[\sum va]}$ by convexity. Injectivity therefore bounds the logarithm of the label count by $m+\mathbb E[\sum va]+\sum n\log_2(1+q2^{-v})$.
+
+Apply this first to the full-record differences. For reads store differences by reveal ordinal given the host, dummy and initial registers. For overwrites store differences in physical order given host, first message and final registers. As before, the first message determines the freeze together with the host. Apply the count again to rank-relative high fields in reveal order, given frozen low bits, the second label and initial registers. Put $P=\min(P_r,P_w,H)$, $d=\log_2H$, $u=\log_2P$, and $z=\mathbb E k_0$. We obtain
+\begin{align*}
+ S-E &\le (b+d)z + N\log_2(1+2^{-d}),\\
+ S-E &\le (H+d)r-(d-u)z\\
+     &\quad +T\log_2(1+2^{-u})+D\log_2(1+2^{-d}).
+\end{align*}
+Indeed $(H+u)i+(H+d)j\le(H+u)r+(d-u)(r-k_0)$. The corrections are $O(X)$ since $T=O(PX)$, including the clipped case. Eliminate $z$, infer $r=\Omega(X)$ and divide. Uniformly,
+\[
+ S/r\le\frac{(b+d)(H+d)}{b+2d-u}+O(1)
+ =L+\lambda-\frac{L}{b}(\lambda-\log_2P)+O(1).
+\]
+This derivation needs no partition by paid-set intersections.
+
+\newpage
+\section{Independent check of the intermediate construction}
+Use the notation of the three-region construction. On the longer run of length $\ell$, let $M=\floor{\ell/3},\,n=\floor{(M-1)/2},\,h=\floor{\log_2M}-2$, $v=h-2$, $t=\ceil{S/w}$, $s=wt$, $I=\floor{s/(b-1)}$. The regular-group exponent $p$ is maximal with $2^p\le P$ and $4\cdot2^p I<M$. Write $G=2^p$ and $Y_0=b-H-p+8$. The middle exponent $q$ is maximal with $2^q\le h$ and $2^q\ceil{IY_0/(h-1+q)}+2^h\le n$. Put $D_c=h-1+q$.
+
+The regular slab is selected by minimum acceptable total rise. A group of $4G$ steps chooses the least shift $s_i$ making its shifted endpoint difference at most $G$. The endpoints must be shifted \emph{separately}. This leaves at least $G$ eligible odd slots. The one selected by XOR is marked relative to its two anchors. At most $8G+4$ probes are needed per word. The unchanged anchors reproduce the shifts on closing. The earlier bound $\sum s_i\le8a$ follows from $G2^{s_i}\le G+2\Delta_i$ and $\sum \Delta_i\le112aG$ for a slab of $a$ groups. Hence $aY_0$ backup bits suffice.
+
+\topic{An exact balance.} A family of at most $K$ sets, fixed before the host is seen, must cover each complete write history by one set. Write $B=\min(N,\floor{\log_2 K})$. The counting certificate gives the two starting locations, $p+1$ bits for each physical odd slot, and block-coded physical middle offsets. Set $d_0=\floor{\log_2 H}$, $K_0=2(\floor{\log_2 M}+1)+\ceil{n/2^{d_0}}$. For each integer $0\le a\le I$, write
+\begin{align*}
+ Z&=\ceil{aY_0/D_c}, & W&=\ceil{(s-a(b-1)+w)/v},\\
+ R_a&=a+Z+W, & J_a&=K_0+(p+1)a+(d_0+1)Z.
+\end{align*}
+With $e_z=D_c Z-aY_0$ and $e_w=vW-s+a(b-1)-w$, direct subtraction gives
+\[
+ HR_a+J_a-s=w+10a+(H-D_c+d_0+1)Z+(H-v)W+K_0+e_z+e_w .
+\]
+Every term on the right is nonnegative and the sum is $O(X)$ uniformly. Here $q=\lambda+O(1)$, $p=\log_2 P+O(1)$ from feasibility and $e_z,e_w=O(L)$. Also $0<J_{a+1}-J_a\le p+1+(d_0+1)\ceil{Y_0/D_c}=O(\lambda)$. Thus taking the last affordable integer realizes $\min(B,J_I)$ within $O(\lambda)$ if $B\ge K_0$. No monotonicity of the footprint is needed.
+
+Since $I=(L/b)X+O(X/L+1)$ and $Z(I)=(1-L/b)X+O(X\lambda/L+1)$, $J_I/X=\lambda-(L/b)(\lambda-\log_2P)+O(1)$. This reproves the budget interpolation without a continuous mixing parameter. For $B<K_0=O(X)$ the fallback window suffices. If $K<L$, its loss from $L$ is $\lambda-\log_2 K+O(1)$ and the matching upper bound follows by fixing ranks only on the union of the candidate sets. For $K\ge L$, identifying the witness set and its high fields gives $S\le E+B+1+Hr$. Intersecting this bound with Appendix A yields the two penalties of Theorem~\ref{main}.
+
+
+\newpage
+\newpage
+\begin{thebibliography}{99}
+\bibitem{radix}
+Franceschini, G., Muthukrishnan, S., P{\u a}tra{\c s}cu, M.: Radix sorting with no extra space. In: Algorithms -- ESA 2007, pp. 194--205 (2007).
+\doiurl{10.1007/978-3-540-75520-3_19}
+\bibitem{graph}
+Chakraborty, S., Sadakane, K., Satti, S.R.: Optimal in-place algorithms for basic graph problems. In: Combinatorial Algorithms, pp. 126--139 (2020).
+\doiurl{10.1007/978-3-030-48966-3_10}
+\bibitem{restore}
+Chan, T.M., Munro, J.I., Raman, V.: Selection and sorting in the ``restore'' model. In: SODA, pp. 995--1004 (2014).
+\doiurl{10.1137/1.9781611973402.74}
+\bibitem{cat}
+Folkertsma, M., Mertz, I., Speelman, F., Tupker, Q.: Fully characterizing lossy catalytic computation. In: ITCS, article 50 (2025).
+\doiurl{10.4230/LIPIcs.ITCS.2025.50}
+\bibitem{wem}
+Ahlswede, R., Zhang, Z.: Coding for write-efficient memory. Inf. Comput. 83, 80--97 (1989).
+\doiurl{10.1016/0890-5401(89)90048-5}
+\bibitem{hide}
+Balado, F.: Optimum reversible data hiding and permutation coding. In: IEEE WIFS, pp. 1--4 (2015).
+\doiurl{10.1109/WIFS.2015.7368572}
+\bibitem{metric}
+Pinheiro, J.A., Machado, R.A., Firer, M.: Combinatorial metrics: MacWilliams-type identities, isometries and extension property. Des. Codes Cryptogr. 87, 327--340 (2019).
+\doiurl{10.1007/s10623-018-0527-9}
+\bibitem{rank}
+Golynski, A.: Optimal lower bounds for rank and select indexes. Theor. Comput. Sci. 387, 348--359 (2007).
+\doiurl{10.1016/j.tcs.2007.07.041}
+\bibitem{local}
+Vatedka, S., Tchamkerten, A.: Local decode and update for big data compression. IEEE Trans. Inf. Theory 66, 5790--5805 (2020).
+\doiurl{10.1109/TIT.2020.2999909}
+\bibitem{buffers}
+Hutton, C., Melrod, A. Encoding Schemes for Parallel In-Place Algorithms.
+\url{https://arxiv.org/abs/2503.06999} (2025).
+\end{thebibliography}
+\medskip
+\small
+\textbf{Rights and attribution.} Copyright 2026 MoZiling8. This manuscript and its original figures are licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{Creative Commons Attribution 4.0 International (CC BY 4.0)} to the extent licensable. Credit the creator and identify changes when sharing adaptations. Third-party material retains its own terms. The accompanying code and proof scripts use Apache License 2.0.
+\end{document}

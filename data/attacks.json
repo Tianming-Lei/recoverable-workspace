@@ -1,0 +1,15 @@
+{
+  "policies": 81,
+  "transitions": 3444,
+  "states": 861,
+  "no_common_set_before_prefix": 78,
+  "three_way_union": 36,
+  "read_triples": 82944,
+  "overwrite_triples": 82944,
+  "missing_physical_mask_collision": 1,
+  "excluded_positive_r": 2061,
+  "worst_class_exponent": 76029,
+  "exact_prefix_tail_counts": 226296,
+  "endpoint_tests": 876350,
+  "rounding_rejection_example": 1
+}

@@ -1,0 +1,18 @@
+{
+  "N": 52993248,
+  "calls": 2925774,
+  "snapshots": 11244,
+  "cross": 775357,
+  "skips": 27264,
+  "a": 103423,
+  "loss": 121334,
+  "sessions": 1874,
+  "zero": 300,
+  "some": 924,
+  "full": 650,
+  "qZero": 72,
+  "maxLoss": 12,
+  "exactPrice": 1082,
+  "smallG": 144,
+  "witness_calls": 138480
+}

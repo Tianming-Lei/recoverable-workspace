@@ -1,0 +1,11 @@
+{
+  "overwrite_labels": 4096,
+  "missed_updates": 768,
+  "frozen_undercharge": 768,
+  "read_labels": 4096,
+  "anchor_sequences": 13648,
+  "group_updates": 1533632,
+  "spike_loss": 12,
+  "bucket_inequalities": 1130616,
+  "batch_inequalities": 162159
+}
