@@ -5,10 +5,9 @@ message: "Cite this archived software for replication. For the research preprint
 authors:
   - family-names: MoZiling8
     affiliation: Independent Researcher
-version: "0.1.0"
+version: "0.1.1"
 date-released: "2026-12-19"
-doi: "10.5281/zenodo.25401931"
-url: "https://zenodo.org/records/25401931"
+url: "https://github.com/MoZiling8/recoverable-workspace/tree/v0.1.1"
 repository-code: "https://github.com/MoZiling8/recoverable-workspace"
 license: Apache-2.0
 references:
@@ -19,5 +18,5 @@ references:
     title: Read and overwrite locality in recoverable workspace
     year: 2026
     version: "0.1.0-rc.3"
-    url: "https://github.com/MoZiling8/recoverable-workspace/blob/v0.1.0/paper/main.pdf"
+    url: "https://github.com/MoZiling8/recoverable-workspace/blob/v0.1.1/paper/main.pdf"
     license: CC-BY-4.0

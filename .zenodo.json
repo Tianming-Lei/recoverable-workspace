@@ -7,7 +7,7 @@
   ],
   "title": "Recoverable workspace in sorted arrays",
   "description": "A bilingual research artifact on the minimum number of distinct records written when a mutable workspace is borrowed from sorted arrays and the original host must be restored exactly. Includes an English preprint, a Chinese exposition, C++20 experiments, Python verification, selected Lean proofs and reference data. The finite example separates a scanning construction using 2,047 records from a worst-case lower bound of 2,062 records under a four-probe cap on either reads or overwrites. This is a capacity result. No general runtime advantage is claimed. The preprint has not undergone external peer review. OpenAI ChatGPT (Codex) assisted with mathematical analysis, code, experiments and writing. Software and proof scripts are under Apache-2.0. The manuscript, documentation and licensable rights in data are under CC-BY-4.0. See LICENSING.md for scope.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "upload_type": "software",
   "access_right": "open",
   "license": "apache-2.0",

@@ -7,7 +7,7 @@ All logarithms have base two. See [the manuscript](../paper/main.pdf) for full h
 With S workspace bits define X = S/L, L = log₂ N, λ = log₂ L, H = ⌈L⌉, and P = min(read scale, overwrite scale, H). For K candidate sets put A = max(0, λ − log₂ K) and B = min(N, ⌊log₂ K⌋). For b-bit records the optimal capacity is
 
 $$
-S/R=L-A+\min\{B/X,\lambda-(L/b)(\lambda-\log_2 P)\}+O(1).
+S/R=L-A+\min\lbrace B/X,\lambda-(L/b)(\lambda-\log_2 P)\rbrace+O(1).
 $$
 
 1. Freeze after writing an independent message. Its recovery and closing distinguish host and message. A second fill must allow its replacement message to be recovered too.
