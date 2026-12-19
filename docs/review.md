@@ -4,6 +4,10 @@
 
 *Read and overwrite locality in recoverable workspace*. Research preprint, 2026, version 0.1.0-rc.3. See [BibTeX](../references.bib) for separate paper and software entries. The 0.1.0 software artifact includes the English draft above and a Chinese exposition. Use the author pseudonym as a single undivided name in citations. [Project repository](https://github.com/MoZiling8/recoverable-workspace).
 
+## Archived research software
+
+MoZiling8 (2026). *Recoverable workspace in sorted arrays* (version 0.1.0). Zenodo. [Version DOI](https://doi.org/10.5281/zenodo.25401931) · [All versions](https://doi.org/10.5281/zenodo.25401930).
+
 ## What to challenge
 
 - Construct a deterministic online counterexample using temporary stores. Count every probe during writes and every address through closing.

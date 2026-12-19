@@ -1,21 +1,23 @@
 cff-version: 1.2.0
 type: software
-repository-code: "https://github.com/MoZiling8/recoverable-workspace"
 title: Recoverable workspace in sorted arrays
-message: Please cite the manuscript for theory and the versioned software for experimental
-  reuse. See references.bib.
-version: 0.1.0
+message: "Cite this archived software for replication. For the research preprint, see references.bib."
 authors:
-- family-names: MoZiling8
-  affiliation: Independent Researcher
-license: Apache-2.0
-preferred-citation:
-  type: unpublished
-  authors:
   - family-names: MoZiling8
     affiliation: Independent Researcher
-  title: Read and overwrite locality in recoverable workspace
-  year: 2026
-  version: 0.1.0-rc.3
-  license: CC-BY-4.0
-  notes: English preprint included with the bilingual artifact.
+version: "0.1.0"
+date-released: "2026-12-19"
+doi: "10.5281/zenodo.25401931"
+url: "https://zenodo.org/records/25401931"
+repository-code: "https://github.com/MoZiling8/recoverable-workspace"
+license: Apache-2.0
+references:
+  - type: unpublished
+    authors:
+      - family-names: MoZiling8
+        affiliation: Independent Researcher
+    title: Read and overwrite locality in recoverable workspace
+    year: 2026
+    version: "0.1.0-rc.3"
+    url: "https://github.com/MoZiling8/recoverable-workspace/blob/v0.1.0/paper/main.pdf"
+    license: CC-BY-4.0

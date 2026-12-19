@@ -1,5 +1,7 @@
 # 有序数组中的可恢复工作区
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25401931.svg)](https://doi.org/10.5281/zenodo.25401931)
+
 [English](README.md) · **简体中文** · 项目版本 0.1.0　｜　**MoZiling8 · 独立研究者**
 
 [中文论文](paper/zh-CN.md) · [英文原稿 PDF](paper/main.pdf) · [复现指南](docs/reproduce.zh-CN.md) · [Lean 证明](proof/Capacity.lean) · [实验数据](data/) · [引用](CITATION.cff)
@@ -44,6 +46,12 @@ python verify.py math
 ~~~
 
 [完整指南](docs/reproduce.zh-CN.md)说明如何运行 C++20 与 Lean、如何用 CSV 核对论文数据，以及怎样解释不利于分组构造的实验结果。
+
+## 归档与引用
+
+> MoZiling8 (2026). *Recoverable workspace in sorted arrays* (0.1.0) [Software]. Zenodo. [10.5281/zenodo.25401931](https://doi.org/10.5281/zenodo.25401931)
+
+复现实验请使用上面的版本 DOI。引用项目历次版本时可用[跨版本 DOI](https://doi.org/10.5281/zenodo.25401930)。归档包含论文、代码、证明和数据。论文预印本没有单独的 DOI，引用理论结果请用 [BibTeX](references.bib) 中的第二项。
 
 ## 署名、许可和范围
 

@@ -1,5 +1,7 @@
 # Recoverable workspace in sorted arrays
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25401931.svg)](https://doi.org/10.5281/zenodo.25401931)
+
 **English** · [简体中文](README.zh-CN.md) · [中文论文](paper/zh-CN.md)
 
 **MoZiling8 · Independent Researcher**  
@@ -52,6 +54,10 @@ Python 3.10+ suffices for the arithmetic suite. The [full instructions](REPRODUC
 | [data](data) | Raw session tables, arithmetic checks and expected Lean output |
 
 ## Citing the research
+
+> MoZiling8 (2026). *Recoverable workspace in sorted arrays* (0.1.0) [Software]. Zenodo. [10.5281/zenodo.25401931](https://doi.org/10.5281/zenodo.25401931)
+
+Use the [version DOI](https://doi.org/10.5281/zenodo.25401931) to reproduce these results. The [all-versions DOI](https://doi.org/10.5281/zenodo.25401930) follows the project across releases.
 
 The bilingual artifact combines the English preprint (draft 0.1.0-rc.3), a Chinese presentation of the proofs, software and data. Cite the artifact for reproducibility and the preprint for theory. See [BibTeX](references.bib).
 
