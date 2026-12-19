@@ -1,7 +1,9 @@
 # Recoverable workspace in sorted arrays
 
+**English** · [简体中文](README.zh-CN.md) · [中文论文](paper/zh-CN.md)
+
 **MoZiling8 · Independent Researcher**  
-0.1.0-rc.3 · [Licensing](LICENSING.md) · [Citation](CITATION.cff) · [BibTeX](references.bib)
+Artifact 0.1.0 · [Licensing](LICENSING.md) · [Citation](CITATION.cff) · [BibTeX](references.bib)
 
 **How many records must a program write to borrow space from a full array and return every bit to its original address?**
 
@@ -48,6 +50,10 @@ Python 3.10+ suffices for the arithmetic suite. The [full instructions](REPRODUC
 | [tests](tests) | Seeded comparisons, bit-level oracle, independent witness and counterexamples |
 | [proof](proof/Capacity.lean) | Selected machine-checked counting and recovery lemmas |
 | [data](data) | Raw session tables, arithmetic checks and expected Lean output |
+
+## Citing the research
+
+The bilingual artifact combines the English preprint (draft 0.1.0-rc.3), a Chinese presentation of the proofs, software and data. Cite the artifact for reproducibility and the preprint for theory. See [BibTeX](references.bib).
 
 ## Status and credit
 

@@ -4,7 +4,7 @@ repository-code: "https://github.com/MoZiling8/recoverable-workspace"
 title: Recoverable workspace in sorted arrays
 message: Please cite the manuscript for theory and the versioned software for experimental
   reuse. See references.bib.
-version: 0.1.0-rc.3
+version: 0.1.0
 authors:
 - family-names: MoZiling8
   affiliation: Independent Researcher
@@ -18,4 +18,4 @@ preferred-citation:
   year: 2026
   version: 0.1.0-rc.3
   license: CC-BY-4.0
-  notes: Research preprint and release candidate.
+  notes: English preprint included with the bilingual artifact.

@@ -1,5 +1,7 @@
 # Reproduction
 
+[简体中文复现指南](docs/reproduce.zh-CN.md)
+
 Run commands from the repository root. No installation, network access or package downloads are performed by verify.py. The verifier uses temporary output directories and compares regenerated files with data/. Failure exits nonzero. It normalizes line endings and outer whitespace, compares JSON as parsed values and checks all other rows as text. Use ordinary Python 3.10+ with assertions enabled.
 
 | Command | What runs | Extra requirements |
@@ -18,7 +20,7 @@ On 64-bit Windows with Visual Studio 2022 C++ build tools, run the following in 
 .\tests\windows.cmd all
 ~~~
 
-From an x64 developer prompt use the Python commands directly. The alternative C++ compiler branch accepts a single CXX executable with GCC-style flags. The tested platform is Windows x64, Python 3.13 and MSVC /O2. The GitHub workflow schedules math and native only. Hosted execution has not been tested.
+From an x64 developer prompt use the Python commands directly. The alternative C++ compiler branch accepts a single CXX executable with GCC-style flags. The tested platform is Windows x64, Python 3.13 and MSVC /O2. The GitHub workflow schedules math and native only. The math and native suites have also run on GitHub Actions.
 
 ## Proof
 

@@ -2,7 +2,7 @@
 
 **MoZiling8 · Independent Researcher**
 
-*Read and overwrite locality in recoverable workspace*. Research preprint, 2026, version 0.1.0-rc.3. See [BibTeX](../references.bib) for separate paper and software entries. The manuscript and software share a citation record. Use the author pseudonym as a single undivided name in citations. [Project repository](https://github.com/MoZiling8/recoverable-workspace). No DOI has been assigned.
+*Read and overwrite locality in recoverable workspace*. Research preprint, 2026, version 0.1.0-rc.3. See [BibTeX](../references.bib) for separate paper and software entries. The 0.1.0 software artifact includes the English draft above and a Chinese exposition. Use the author pseudonym as a single undivided name in citations. [Project repository](https://github.com/MoZiling8/recoverable-workspace).
 
 ## What to challenge
 
